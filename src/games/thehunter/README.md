@@ -21,7 +21,10 @@ still look correct. This source also supports development hot swapping.
 ## Rendering plan and current state
 
 The saved manual captures establish a floating-point scene before the combined
-tone-map/LUT pass (CRC32 `D2C49B84`). It uses an analytic filmic curve and a
+tone-map/LUT pass. The initial daylight variant is CRC32 `D2C49B84`; an evening
+snapshot identified `BC11BD04`, which the initial profile missed. The profile now
+includes 48 related variants across filmic, extended-Reinhard and exponential
+curves, preserving their original LUT crossfades, grain and caustics. These use a
 gamma-2.0 3D LUT before writing RGBA8 color. Motion blur later writes another
 RGBA8 target. Those are the HDR preservation points; the finished SDR backbuffer
 is not an HDR source.
@@ -32,9 +35,9 @@ and FSR path reads the encoded color through UNORM views. Replacing the render
 target with float removes hardware sRGB encoding; the custom tone mapper must
 explicitly encode its result once, and the final proxy must decode it once.
 
-The prototype registers that tone-map variant and extends the exposed scene
-through graded `ToneMapPass`. A quadratic solve matches the original filmic
-curve's neutral-gray input using the current shader coefficients. Exact vanilla
+The profile extends the exposed scene through graded `ToneMapPass`. Each curve
+family uses its own analytic neutral-gray solve with the current shader
+coefficients. Exact vanilla
 LUT addressing, final gain/fade and the separate SDR luma alpha are retained.
 The original SDR shader branch remains available, including a magic-value guard
 for running the editable shader without the game add-on's injection buffer.
@@ -47,9 +50,12 @@ This avoids relying on creation-time resource matching and leaves unrelated
 normal/mask targets alone.
 HDR shader output is guarded by the actual float RTV format. Cloning and shader
 injection target D3D11; other APIs are excluded from swapchain changes.
+SDR output skips the scene/post-color clone activation; existing HDR clones are
+retired at presentation. The output proxy remains loaded, so selecting SDR is
+not the same as removing the add-on.
 
-The released DLSS SR path evaluates finished SDR color. An experimental DLSS
-development core now queries this profile's versioned C interface, requests a
+DLSS 1.0.0 evaluates finished SDR color. The coordinated DLSS 1.0.1 update
+queries this profile's versioned C interface, requests a
 float output target and decodes extended sRGB before HDR NGX evaluation. It
 encodes the result again for the remaining game composition. Flags and AddRef'd
 COM views cross the add-on boundary; ReShade classes and STL ownership do not.
@@ -113,6 +119,26 @@ rejected an incompatible core and accepted the restored valid core in the same
 game process. A separate native D3D11 test checked API/host rejection, retained
 controls, SDR/HDR flags, the resource predicate, target callback and pixel-shader
 creation. Neither check establishes image quality.
+
+The current internal core API is version 2 and supplies all 48 shaders as a
+borrowed table. The loader validates the complete table and copies its bytecode
+before accepting a generation. This does not change the separate DLSS C
+interface version. All 48 shaders compile and create on D3D11 WARP; the user
+confirmed independent game/UI brightness in the evening scene and a DLSS SR mode.
+Other time-of-day/weather combinations remain unverified in-game.
+The manually triggered night bulb snapshot also confirms active FP16 clones at
+tone mapping, motion blur, the native-resolution upscale target and final output
+proxy with HDR enabled. This verifies format/path coverage, not measured display
+peak brightness.
+
+A separate shadow instability below a night-time bulb is still under
+investigation. The user also observed it with HDR output disabled and scene
+upgrades bypassed, then with the game's original TAA/FSR at the same low render
+resolution. That comparison points to an underlying game shadow instability,
+rather than a defect exclusive to HDR or DLSS reconstruction. Retaining full
+engine TAA before DLSS reduced it but blurred the image; that experiment and an
+ineffective fixed shadow-kernel test were removed. The shadow is not fixed and
+must not be confused with the fixed G-buffer aliasing artifact below.
 
 ### Geometry/post-color aliasing
 

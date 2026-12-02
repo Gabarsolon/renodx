@@ -179,16 +179,7 @@ void main(
   r0.x = -r0.x * Consts[17].y + 1;
   r0.xyw = r1.xyz * r0.xxx;
   r0.xyz = r0.zzz ? r0.xyw : r1.xyz;
-  // Preserve the exposed HDR scene before the original filmic curve and LUT.
-  [branch]
-  if (shader_injection.injection_magic == HUNTER_INJECTION_MAGIC &&
-      shader_injection.has_float_target != 0.f && shader_injection.peak_white_nits > 1.f &&
-      shader_injection.swap_chain_output_preset == HUNTER_OUTPUT_HDR10) {
-    o0 = ToneMapScene(r0.xyz, ColorCorrectionTexture, ColorCorrectionTexture_s,
-                     Consts[10], Consts[11].xy, Consts[1].xyz, Consts[12].xy);
-    return;
-  }
-
+  float3 hdr_scene = r0.xyz;
   r1.xyz = Consts[10].xxx * r0.xyz;
   r1.xyz = Consts[10].zzz * Consts[10].yyy + r1.xyz;
   r2.xy = Consts[11].xy * Consts[10].ww;
@@ -199,15 +190,23 @@ void main(
   r0.w = Consts[11].x / Consts[11].y;
   r0.xyz = r0.xyz + -r0.www;
   r0.xyz = saturate(Consts[1].xyz * r0.xyz);
+  float3 neutral_sdr = r0.xyz;
   r0.xyz = sqrt(r0.xyz);
   r0.xyz = r0.xyz * float3(0.96875,0.96875,0.96875) + float3(0.015625,0.015625,0.015625);
   r0.xyz = ColorCorrectionTexture.Sample(ColorCorrectionTexture_s, r0.xyz).xyz;
   r0.xyz = r0.xyz * r0.xyz;
+  [branch]
+  if (shader_injection.injection_magic == HUNTER_INJECTION_MAGIC &&
+      shader_injection.has_float_target != 0.f && shader_injection.peak_white_nits > 1.f &&
+      shader_injection.swap_chain_output_preset == HUNTER_OUTPUT_HDR10) {
+    o0 = ToneMapScene(hdr_scene, r0.xyz, neutral_sdr, Consts[10], Consts[11].xy,
+                     Consts[1].xyz, Consts[12].xy, HUNTER_TONE_MAP_FILMIC);
+    return;
+  }
+
   r0.xyz = saturate(r0.xyz * Consts[12].xxx + Consts[12].yyy);
   r0.w = dot(r0.xyz, float3(0.298999995,0.587000012,0.114));
   o0.w = sqrt(r0.w);
-  // A float clone has no hardware sRGB write conversion. The unbound-injection
-  // path remains the original shader for DevKit-only baseline verification.
   o0.xyz = (shader_injection.injection_magic == HUNTER_INJECTION_MAGIC &&
             shader_injection.has_float_target != 0.f)
                ? renodx::color::srgb::EncodeSafe(r0.xyz)

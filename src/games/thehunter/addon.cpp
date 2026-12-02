@@ -53,7 +53,11 @@ struct CoreState {
   std::vector<reshade::api::device*> devices;
   // Runtime replacements borrow spans. Retain every generation until shutdown,
   // including when a worker still references a previous pipeline revision.
-  std::list<std::vector<std::uint8_t>> shaders;
+  struct Replacement {
+    std::uint32_t hash;
+    std::vector<std::uint8_t> code;
+  };
+  std::list<std::vector<Replacement>> shaders;
 #endif
 };
 CoreState core_state;
@@ -125,12 +129,24 @@ bool OnPostProcessColorDraw(reshade::api::command_list* cmd_list) {
   return true;
 }
 
-renodx::mods::shader::CustomShaders custom_shaders = {
-    {0xD2C49B84, {.crc32 = 0xD2C49B84, .code = __0xD2C49B84, .on_draw = OnToneMapDraw}},
-    {0x338BBD13, {.crc32 = 0x338BBD13, .on_draw = OnPostProcessColorDraw}},
-    {0x9470DB9E, {.crc32 = 0x9470DB9E, .on_draw = OnPostProcessColorDraw}},
-    {0x38B7C0AD, {.crc32 = 0x38B7C0AD, .on_draw = OnPostProcessColorDraw}},
-};
+renodx::mods::shader::CustomShaders custom_shaders = [] {
+  renodx::mods::shader::CustomShaders shaders;
+  const auto* core = thehunter_hdr::logic::GetCore();
+  for (const auto& shader : std::span(core->shaders, core->shader_count)) {
+    shaders.emplace(shader.hash, renodx::mods::shader::CustomShader{
+                                     .crc32 = shader.hash,
+                                     .code = std::span(shader.code, shader.size),
+                                     .on_draw = OnToneMapDraw,
+                                 });
+  }
+  for (const auto hash : {0x338BBD13u, 0x9470DB9Eu, 0x38B7C0ADu}) {
+    shaders.emplace(hash, renodx::mods::shader::CustomShader{
+                              .crc32 = hash,
+                              .on_draw = OnPostProcessColorDraw,
+                          });
+  }
+  return shaders;
+}();
 
 HRESULT PrepareNativeTarget(
     ID3D11RenderTargetView* original, ID3D11RenderTargetView** output, thehunter_hdr::ColorPredicate predicate) {
@@ -189,7 +205,9 @@ void OnInitDevice(reshade::api::device* device) {
   std::unique_lock lock(core_state.gate);
   core_state.devices.push_back(device);
   if (!core_state.shaders.empty()) {
-    renodx::utils::shader::AddRuntimeReplacement(device, 0xD2C49B84, core_state.shaders.back());
+    for (const auto& shader : core_state.shaders.back()) {
+      renodx::utils::shader::AddRuntimeReplacement(device, shader.hash, shader.code);
+    }
   }
 }
 
@@ -258,35 +276,58 @@ void OnPresentCore(reshade::api::command_queue*, reshade::api::swapchain*,
                   && candidate->start != nullptr && candidate->tone_draw != nullptr
                   && candidate->post_draw != nullptr && candidate->sync_output != nullptr
                   && candidate->get_state != nullptr && candidate->prepare_target != nullptr
-                  && candidate->shader_code != nullptr && candidate->shader_size >= 32u
-                  && candidate->shader_size <= 4u * 1024u * 1024u;
+                  && candidate->shaders != nullptr
+                  && candidate->shader_count == thehunter_hdr::logic::GetCore()->shader_count;
   if (accepted) {
-    accepted = std::memcmp(candidate->shader_code, "DXBC", 4) == 0;
+    std::vector<std::uint32_t> seen_hashes;
+    const auto* builtin = thehunter_hdr::logic::GetCore();
+    for (const auto& shader : std::span(candidate->shaders, candidate->shader_count)) {
+      if (shader.code == nullptr || shader.size < 32u || shader.size > 4u * 1024u * 1024u
+          || std::memcmp(shader.code, "DXBC", 4) != 0
+          || std::ranges::find(seen_hashes, shader.hash) != seen_hashes.end()
+          || std::ranges::none_of(std::span(builtin->shaders, builtin->shader_count), [&](const auto& expected) {
+               return shader.hash == expected.hash;
+             })) {
+        accepted = false;
+        break;
+      }
+      seen_hashes.push_back(shader.hash);
+    }
   }
 
   HMODULE retired_module = nullptr;
   if (accepted) {
     std::unique_lock lock(core_state.gate);
-    // Validate the new pixel shader before invalidating any working pipeline.
+    // Validate every variant before invalidating any working pipeline.
     for (auto* device : core_state.devices) {
-      ID3D11PixelShader* shader = nullptr;
-      const auto result = reinterpret_cast<ID3D11Device*>(device->get_native())->CreatePixelShader(candidate->shader_code, candidate->shader_size, nullptr, &shader);
-      if (shader != nullptr) {
-        shader->Release();
+      for (const auto& code : std::span(candidate->shaders, candidate->shader_count)) {
+        ID3D11PixelShader* shader = nullptr;
+        const auto result = reinterpret_cast<ID3D11Device*>(device->get_native())->CreatePixelShader(code.code, code.size, nullptr, &shader);
+        if (shader != nullptr) {
+          shader->Release();
+        }
+        if (FAILED(result)) {
+          accepted = false;
+          break;
+        }
       }
-      if (FAILED(result)) {
-        accepted = false;
-        break;
-      }
+      if (!accepted) break;
     }
     const auto host = MakeCoreHost();
     if (accepted) {
       accepted = candidate->start(&host);
     }
     if (accepted) {
-      core_state.shaders.emplace_back(candidate->shader_code, candidate->shader_code + candidate->shader_size);
+      std::vector<CoreState::Replacement> replacements;
+      replacements.reserve(candidate->shader_count);
+      for (const auto& shader : std::span(candidate->shaders, candidate->shader_count)) {
+        replacements.push_back({.hash = shader.hash, .code = {shader.code, shader.code + shader.size}});
+      }
+      core_state.shaders.push_back(std::move(replacements));
       for (auto* device : core_state.devices) {
-        renodx::utils::shader::AddRuntimeReplacement(device, 0xD2C49B84, core_state.shaders.back());
+        for (const auto& shader : core_state.shaders.back()) {
+          renodx::utils::shader::AddRuntimeReplacement(device, shader.hash, shader.code);
+        }
       }
       retired_module = core_state.module;
       core_state.module = candidate_module;

@@ -10,7 +10,7 @@
 
 namespace thehunter_hdr {
 
-constexpr std::uint32_t CORE_VERSION = 1u;
+constexpr std::uint32_t CORE_VERSION = 2u;
 constexpr char COLOR_TARGET_NAME[] = "theHunter verified post-tonemap color";
 using ColorPredicate = bool (*)(const reshade::api::resource_desc*);
 
@@ -28,6 +28,12 @@ struct Host {
   HRESULT (*prepare_target)(ID3D11RenderTargetView*, ID3D11RenderTargetView**, ColorPredicate);
 };
 
+struct Shader {
+  std::uint32_t hash;
+  const std::uint8_t* code;
+  std::size_t size;
+};
+
 struct Core {
   std::uint32_t version;
   std::uint32_t size;
@@ -38,8 +44,8 @@ struct Core {
   void (*sync_output)();
   std::uint32_t (*get_state)();
   HRESULT (*prepare_target)(ID3D11RenderTargetView*, ID3D11RenderTargetView**);
-  const std::uint8_t* shader_code;
-  std::size_t shader_size;
+  const Shader* shaders;
+  std::size_t shader_count;
 };
 
 using GetCore = const Core*(WINAPI*)(std::uint32_t, std::uint32_t);

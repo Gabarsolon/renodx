@@ -1,0 +1,121 @@
+/* SPDX-License-Identifier: MIT */
+#include "./common.hlsl"
+
+cbuffer GlobalConstants : register(b0)
+{
+  float4 Globals[99] : packoffset(c0);
+}
+
+cbuffer cbConsts : register(b1)
+{
+  float4 Consts[18] : packoffset(c0);
+}
+
+SamplerState SceneTexture_s : register(s0);
+SamplerState BlurredSceneTexture_s : register(s1);
+SamplerState BloomTexture_s : register(s3);
+SamplerState SecondaryBloomTexture_s : register(s4);
+SamplerState EdgeFadeTexture_s : register(s9);
+SamplerState LensDirtTexture_s : register(s10);
+SamplerState ColorCorrectionTexture_s : register(s11);
+Texture2D<float4> SceneTexture : register(t0);
+Texture2D<float4> BlurredSceneTexture : register(t1);
+Texture2D<float4> BloomTexture : register(t3);
+Texture2D<float4> SecondaryBloomTexture : register(t4);
+Texture2D<float4> EdgeFadeTexture : register(t9);
+Texture2D<float4> LensDirtTexture : register(t10);
+Texture3D<float4> ColorCorrectionTexture : register(t11);
+
+
+// 3Dmigoto declarations
+#define cmp -
+
+
+void main(
+  float4 v0 : SV_Position0,
+  float4 v1 : TEXCOORD0,
+  out float4 o0 : SV_Target0)
+{
+  float4 r0,r1,r2,r3,r4,r5;
+  uint4 bitmask, uiDest;
+  float4 fDest;
+
+  r0.x = cmp(0 < Consts[13].w);
+  r0.yz = float2(-0.5,-0.5) + v1.xy;
+  r1.x = Globals[8].w / Globals[8].z;
+  r1.zw = v1.xy * float2(2,1) + float2(-1,-0.5);
+  r1.y = 2;
+  r1.xy = r1.zw * r1.xy;
+  r0.w = dot(r1.xy, r1.xy);
+  r1.x = Consts[13].w * r0.w;
+  r0.w = Consts[13].w * r0.w + -Consts[13].w;
+  r0.w = 1 + r0.w;
+  r2.xy = r0.yz * r0.ww + float2(0.5,0.5);
+  r2.z = saturate(r1.x * 3 + Consts[0].z);
+  r1.xy = v1.xy;
+  r1.z = Consts[0].z;
+  r0.xyz = r0.xxx ? r2.xyz : r1.xyz;
+  r1.xyz = BloomTexture.Sample(BloomTexture_s, r0.xy).xyz;
+  r2.xyz = SecondaryBloomTexture.Sample(SecondaryBloomTexture_s, r0.xy).xyz;
+  r3.xyz = SceneTexture.Sample(SceneTexture_s, r0.xy).xyz;
+  r0.w = cmp(0 < Consts[0].x);
+  if (r0.w != 0) {
+    r4.xy = float2(-0.5,-0.5) + r0.xy;
+    r4.zw = -Consts[0].xx * r4.xy + r0.xy;
+    r5.x = BlurredSceneTexture.Sample(BlurredSceneTexture_s, r4.zw).x;
+    r5.y = BlurredSceneTexture.Sample(BlurredSceneTexture_s, r0.xy).y;
+    r4.xy = Consts[0].xx * r4.xy + r0.xy;
+    r5.z = BlurredSceneTexture.Sample(BlurredSceneTexture_s, r4.xy).z;
+  } else {
+    r5.xyz = BlurredSceneTexture.Sample(BlurredSceneTexture_s, r0.xy).xyz;
+  }
+  r4.xyz = r5.xyz + -r3.xyz;
+  r3.xyz = r0.zzz * r4.xyz + r3.xyz;
+  r4.xyz = LensDirtTexture.Sample(LensDirtTexture_s, r0.xy).xyz;
+  r4.xyz = r4.xyz * Consts[3].zzz + Consts[3].yyy;
+  r2.xyz = r4.xyz * r2.xyz;
+  r1.xyz = r1.xyz * Consts[3].xxx + r2.xyz;
+  r1.xyz = r3.xyz * Consts[2].xxx + r1.xyz;
+  r2.xyz = EdgeFadeTexture.Sample(EdgeFadeTexture_s, v1.xy).xyz;
+  r2.xyz = float3(-1,-1,-1) + r2.xyz;
+  r2.xyz = Consts[2].yyy * r2.xyz + float3(1,1,1);
+  r1.xyz = r2.xyz * r1.xyz;
+  r0.z = cmp(0 < Consts[17].y);
+  r0.xy = r0.xy * float2(2,2) + float2(-1,-1);
+  r0.xy = Consts[16].xy + r0.xy;
+  r0.x = r0.x / Consts[17].x;
+  r0.x = dot(r0.xy, r0.xy);
+  r0.x = sqrt(r0.x);
+  r0.x = saturate(-Consts[16].z + r0.x);
+  r0.x = saturate(Consts[16].w * r0.x);
+  r0.x = -r0.x * Consts[17].y + 1;
+  r0.xyw = r1.xyz * r0.xxx;
+  r0.xyz = r0.zzz ? r0.xyw : r1.xyz;
+  float3 hdr_scene = r0.xyz;
+  r0.xyz = -Consts[10].xxx * r0.xyz;
+  r0.xyz = exp2(r0.xyz);
+  r0.xyz = float3(1,1,1) + -r0.xyz;
+  r0.xyz = saturate(Consts[1].xyz * r0.xyz);
+  float3 neutral_sdr = r0.xyz;
+  r0.xyz = sqrt(r0.xyz);
+  r0.xyz = r0.xyz * float3(0.96875,0.96875,0.96875) + float3(0.015625,0.015625,0.015625);
+  r0.xyz = ColorCorrectionTexture.Sample(ColorCorrectionTexture_s, r0.xyz).xyz;
+  r0.xyz = r0.xyz * r0.xyz;
+  [branch]
+  if (shader_injection.injection_magic == HUNTER_INJECTION_MAGIC &&
+      shader_injection.has_float_target != 0.f && shader_injection.peak_white_nits > 1.f &&
+      shader_injection.swap_chain_output_preset == HUNTER_OUTPUT_HDR10) {
+    o0 = ToneMapScene(hdr_scene, r0.xyz, neutral_sdr, Consts[10], Consts[11].xy,
+                     Consts[1].xyz, Consts[12].xy, HUNTER_TONE_MAP_EXPONENTIAL);
+    return;
+  }
+
+  r0.xyz = saturate(r0.xyz * Consts[12].xxx + Consts[12].yyy);
+  r0.w = dot(r0.xyz, float3(0.298999995,0.587000012,0.114));
+  o0.w = sqrt(r0.w);
+  o0.xyz = (shader_injection.injection_magic == HUNTER_INJECTION_MAGIC &&
+            shader_injection.has_float_target != 0.f)
+               ? renodx::color::srgb::EncodeSafe(r0.xyz)
+               : r0.xyz;
+  return;
+}

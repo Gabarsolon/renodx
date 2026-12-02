@@ -39,6 +39,10 @@ Tested locally on the Epic D3D11 build at 2560x1440. Native game/UI brightness
 separation and sun highlights respond. HDR DLSS feature creation/evaluation was
 confirmed, and the user confirmed the corrected SR image looks good without the
 bright road polygons or lighting flicker from the initial prototype.
+Evening game/UI brightness controls were checked after extending tone-map
+coverage. Some lamp shadows can still flicker at low render scales, including
+with the game's TAA/FSR. This is tracked separately:
+https://github.com/Gabarsolon/dlss-addons/issues/9
 FXAA-only variants, other executable versions, resolutions, scope/binocular transitions, all
 menu/video paths, day/night/weather conditions and GPU cost need broader testing.
 This is not a universal Apex-engine profile. Play offline.

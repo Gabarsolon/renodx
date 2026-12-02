@@ -5,7 +5,7 @@
 #include <shared_mutex>
 #include <vector>
 
-#include <embed/0xD2C49B84.h>
+#include <embed/shaders.h>
 
 #include "../../utils/resource.hpp"
 #include "./core_api.h"
@@ -110,6 +110,9 @@ static bool Start(const Host* next) {
 
 static void ToneDraw(reshade::api::command_list* cmd_list) {
   host.injection->has_float_target = 0.f;
+  // SDR comparison keeps the game's original scene formats. EndColorPhase
+  // retires any HDR clones at presentation before the following SDR frame.
+  if (*host.output_mode == 0.f) return;
   if (cmd_list->get_device()->get_api() != reshade::api::device_api::d3d11) return;
   host.activate_colors(cmd_list, IsColorTarget);
   ID3D11RenderTargetView* target = nullptr;
@@ -124,7 +127,7 @@ static void ToneDraw(reshade::api::command_list* cmd_list) {
 }
 
 static void PostDraw(reshade::api::command_list* cmd_list) {
-  if (cmd_list == nullptr) return;
+  if (cmd_list == nullptr || *host.output_mode == 0.f) return;
   host.activate_colors(cmd_list, IsColorTarget);
   if (cmd_list->get_device()->get_api() != reshade::api::device_api::d3d11) return;
   ID3D11RenderTargetView* target = nullptr;
@@ -159,6 +162,11 @@ static HRESULT PrepareTarget(ID3D11RenderTargetView* original, ID3D11RenderTarge
 }
 
 inline const Core* GetCore() {
+#pragma push_macro("CustomShaderEntry")
+#undef CustomShaderEntry
+#define CustomShaderEntry(crc) {.hash = crc, .code = __##crc.data(), .size = __##crc.size()}
+  static const Shader shaders[] = {__ALL_CUSTOM_SHADERS};
+#pragma pop_macro("CustomShaderEntry")
   static const Core api{
       .version = CORE_VERSION,
       .size = sizeof(Core),
@@ -169,8 +177,8 @@ inline const Core* GetCore() {
       .sync_output = SyncOutput,
       .get_state = GetState,
       .prepare_target = PrepareTarget,
-      .shader_code = __0xD2C49B84.data(),
-      .shader_size = __0xD2C49B84.size(),
+      .shaders = shaders,
+      .shader_count = sizeof(shaders) / sizeof(shaders[0]),
   };
   return &api;
 }

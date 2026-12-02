@@ -1,12 +1,17 @@
 1.0.0 - 2026-12-02
 
 - HDR10 from the game's floating-point scene before its SDR tone-map/LUT pass.
+- 48 tone-map variants, including evening LUT transitions; original grain and
+  caustics retained, with curve-specific neutral-gray calibration.
 - Independent peak, game and UI brightness, exposure and colour-grading controls.
 - Extended-range float post colour with explicit encoding through composition.
 - Coordinated native DLAA and HDR DLSS SR with theHunter DLSS 1.0.1 or later.
 - Frame-scoped post-colour cloning preserves packed G-buffer formats, fixing
   the initial road rectangles/polygons and lighting flicker.
 - Standalone optimized release; development hot-swap cores are not required.
+- SDR output bypasses scene/post-colour format upgrades for comparison.
 
 Locally checked on the Epic build at 1440p. Broader scenes, menu/video and scope
 transitions, other builds/resolutions and controlled GPU timings remain open.
+Known issue: some lamp shadows can flicker at low render scales, also observed
+with engine TAA/FSR. See https://github.com/Gabarsolon/dlss-addons/issues/9

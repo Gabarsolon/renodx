@@ -3,10 +3,19 @@ RenoDX HDR for theHunter: Call of the Wild 1.0.0
 Adds HDR10 from the game's floating-point scene, with independent peak, game and
 UI brightness, exposure and original-colour-grading controls. The original LUT
 is retained while highlights continue through floating-point post-processing.
+Includes 48 tone-map variants, covering the evening shader that previously left
+Game Brightness inactive. LUT transitions, grain and caustics are retained.
 
 Includes the frame-scoped resource correction for bright road polygons and
 lighting flicker. Native controls/highlights and the corrected HDR SR image were
 checked locally at 2560x1440 on the Epic D3D11 build.
+Evening game/UI brightness separation was also confirmed. A night-time bulb
+snapshot confirms floating-point tone-map, motion-blur and SR targets with HDR on.
+
+Known issue: the shadow below some lights can still flicker at low render scales.
+It was also observed with the game's TAA/FSR at the same scale; the cause remains
+under investigation: https://github.com/Gabarsolon/dlss-addons/issues/9
+This is separate from the corrected bright-road/resource-aliasing artifact.
 
 Install full-add-on ReShade, enable Windows HDR and extract the ZIP beside
 theHunterCotW_F.exe. The release is one renodx-thehunter.addon64; it does not
