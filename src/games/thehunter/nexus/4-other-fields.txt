@@ -1,0 +1,10 @@
+Game: theHunter: Call of the Wild
+Version: 1.0.0
+Category suggestion: Visuals / Graphics
+Main file: theHunterHDR-1.0.0.zip
+File name: RenoDX HDR 1.0.0
+File description: Standalone game-specific HDR10 add-on with independent peak, game/UI brightness, exposure and colour-grading controls. Requires full-add-on ReShade and Windows HDR. Optional HDR DLSS SR needs theHunter DLSS 1.0.1 or later.
+Required off-site: https://reshade.me (full add-on support)
+Optional DLSS update: https://github.com/Gabarsolon/dlss-addons/releases/tag/thehunter-v1.0.1
+Permissions: MIT; preserve license and credits.
+No Nexus page has been created or edited. These are ready-to-paste fields.

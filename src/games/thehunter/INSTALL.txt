@@ -1,0 +1,60 @@
+RenoDX HDR for theHunter: Call of the Wild 1.0.0
+
+Requirements
+- Windows with HDR enabled and an HDR-capable display.
+- The game's Direct3D 11, 64-bit renderer.
+- ReShade WITH FULL ADD-ON SUPPORT (tested with 6.8.0): https://reshade.me
+- Optional DLAA/DLSS: theHunter DLSS 1.0.1 or later. Version 1.0.0 does not
+  support HDR Super Resolution. DLSS also requires an NVIDIA RTX GPU, a compatible
+  driver, the Visual C++ x64 runtime and nvngx_dlss.dll obtained separately.
+
+Install
+1. Close the game and install full-add-on ReShade for theHunterCotW_F.exe,
+   selecting Direct3D 10/11/12 in the ReShade installer.
+2. Extract this ZIP beside theHunterCotW_F.exe.
+3. Keep only one renodx-thehunter.addon64. Remove an old development
+   renodx-thehunter-core.dll when switching to this standalone release.
+   Remove a development RenoDX DevKit build too; the standalone release does
+   not need it. Keep debug and release RenoDX builds in separate test setups.
+4. Enable Windows HDR, launch the game and use FXAA+TAA (the tested AA path).
+5. Open ReShade (normally Home), Add-ons, RenoDX for theHunter: Call of the Wild.
+6. For DLAA/DLSS, install the separate theHunter DLSS 1.0.1 update and its
+   requirements. Keep the game's anti-aliasing on FXAA+TAA. FSR Off with no
+   override gives native DLAA; scale overrides select DLSS Super Resolution.
+
+Controls
+- Output: HDR10 or SDR. Output signalling follows the selected mode.
+- Peak Brightness: your display's actual peak capability in nits. Default 1000
+  is a starting point, not automatic display calibration.
+- Game Brightness: scene reference white in nits; default 203.
+- UI Brightness: HUD/menu reference white in nits; default 203.
+- Exposure: scene exposure multiplier; default 1.00.
+- Original Color Grading: contribution of the game's grading; default 100%.
+  Keep the defaults first, then adjust peak/game/UI brightness for your display.
+The HDR add-on defines no hotkeys. Optional DLSS shortcuts have their own Enable
+hotkeys checkbox at the bottom of the DLSS panel.
+
+Compatibility and verification
+Tested locally on the Epic D3D11 build at 2560x1440. Native game/UI brightness
+separation and sun highlights respond. HDR DLSS feature creation/evaluation was
+confirmed, and the user confirmed the corrected SR image looks good without the
+bright road polygons or lighting flicker from the initial prototype.
+FXAA-only variants, other executable versions, resolutions, scope/binocular transitions, all
+menu/video paths, day/night/weather conditions and GPU cost need broader testing.
+This is not a universal Apex-engine profile. Play offline.
+
+Troubleshooting
+- HDR looks wrong: check Windows HDR, Output=HDR10 and your display's peak value.
+- HDR stops working with DLSS SR: update theHunter DLSS to 1.0.1 or later; keep
+  both add-ons installed. The HDR add-on alone does not update the DLSS renderer.
+- Load error: confirm x64 ReShade with full add-on support and no duplicate copy.
+- When reporting an issue, include GPU/driver, game build, AA/FSR settings,
+  output resolution, DLSS mode and the ReShade/hunterdlss logs if applicable.
+
+Uninstall
+Close the game and remove renodx-thehunter.addon64. No game archives or saves
+are modified. Keep ReShade/DLSS if other add-ons use them. Settings in ReShade.ini
+can remain; no personal display preset is bundled in this ZIP.
+
+Source: https://github.com/Gabarsolon/renodx/tree/thehunter-hdr/src/games/thehunter
+DLSS: https://github.com/Gabarsolon/dlss-addons

@@ -1,0 +1,11 @@
+RenoDX HDR for theHunter: Call of the Wild
+
+Built on RenoDX by Carlos Lopez Jr. and contributors.
+theHunter profile by Gabarsolon. Source is MIT; see LICENSE.
+Dependency license texts and copyright notices are included under licenses/.
+
+ReShade, NVIDIA runtimes/SDKs, game files, raw captures and development tools
+are not included. The optional DLSS add-on is a separate download with its own
+license and notices.
+
+Not affiliated with Expansive Worlds, Avalanche Studios Group or NVIDIA.

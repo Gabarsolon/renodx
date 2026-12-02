@@ -1,0 +1,21 @@
+{
+  "$schema": "https://cdn.jsdelivr.net/gh/clshortfuse/renodx/renodx-metadata-schema.json",
+  "id": "thehunter",
+  "title": "theHunter: Call of the Wild",
+  "maintainers": ["Gabarsolon"],
+  "status": "stable",
+  "compatibility": "working",
+  "version": "1.0.0",
+  "summary": "HDR10 output with independent game/UI brightness and coordinated DLAA/DLSS SR support.",
+  "notes": [
+    "Tested on the Epic D3D11 build at 2560x1440.",
+    "DLSS SR HDR requires theHunter DLSS 1.0.1 or later.",
+    "Broader scenes, scopes and other builds need additional testing."
+  ],
+  "tags": ["HDR", "Direct3D 11"],
+  "deploy": {
+    "game_exe": "theHunterCotW_F.exe",
+    "api": "d3d11",
+    "architecture": ["x64"]
+  }
+}

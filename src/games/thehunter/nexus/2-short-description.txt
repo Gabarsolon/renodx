@@ -1,0 +1,1 @@
+HDR10 from the game's floating-point scene, with independent game/UI brightness, peak brightness, exposure and colour grading. Supports DLAA and HDR DLSS SR with the matching DLSS update.

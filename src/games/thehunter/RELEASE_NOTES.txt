@@ -1,0 +1,19 @@
+RenoDX HDR for theHunter: Call of the Wild 1.0.0
+
+Adds HDR10 from the game's floating-point scene, with independent peak, game and
+UI brightness, exposure and original-colour-grading controls. The original LUT
+is retained while highlights continue through floating-point post-processing.
+
+Includes the frame-scoped resource correction for bright road polygons and
+lighting flicker. Native controls/highlights and the corrected HDR SR image were
+checked locally at 2560x1440 on the Epic D3D11 build.
+
+Install full-add-on ReShade, enable Windows HDR and extract the ZIP beside
+theHunterCotW_F.exe. The release is one renodx-thehunter.addon64; it does not
+need a hot-swap core or DevKit. DLSS is optional: HDR Super Resolution requires
+the separate theHunter DLSS 1.0.1 update and its NVIDIA runtime requirements.
+
+Other builds/resolutions, all menu/video and scope transitions, weather/day-night
+coverage and GPU timings need further testing. See INSTALL.txt for controls and
+the tested scope. No game archives/saves, user presets or vendor runtimes are
+included or changed.

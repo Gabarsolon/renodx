@@ -1,0 +1,56 @@
+Adds [b]HDR10[/b] to theHunter: Call of the Wild through a game-specific [b]RenoDX[/b] ReShade add-on. Highlights are taken from the floating-point scene before the game's SDR tone mapper and preserved through HDR post-processing.
+
+[size=4][b]Features[/b][/size]
+[list]
+[*]HDR10 output and an SDR output option.
+[*]Independent [b]Peak Brightness[/b], [b]Game Brightness[/b] and [b]UI Brightness[/b] controls.
+[*]Scene exposure and original colour-grading strength.
+[*]Support for native rendering/DLAA and HDR DLSS Super Resolution with the matching DLSS add-on.
+[*]The corrected resource handling avoids the bright road polygons and lighting flicker seen during development.
+[*]One standalone release add-on; no development core or DevKit required.
+[/list]
+
+[size=4][b]Requirements[/b][/size]
+[list]
+[*]An HDR-capable display, with [b]Windows HDR enabled[/b].
+[*]The game's 64-bit Direct3D 11 renderer.
+[*][url=https://reshade.me]ReShade[/url] [b]with full add-on support[/b]. Tested with 6.8.0.
+[/list]
+[b]DLSS is optional.[/b] HDR Super Resolution requires [b]theHunter DLSS 1.0.1 or later[/b], an NVIDIA RTX GPU, a compatible driver, the Visual C++ x64 runtime and [b]nvngx_dlss.dll[/b] obtained separately from [url=https://github.com/NVIDIA/DLSS/tree/main/lib/Windows_x86_64/rel]NVIDIA[/url]. The older DLSS 1.0.0 release does not support HDR SR.
+
+[size=4][b]Installation[/b][/size]
+[list=1]
+[*]Close the game. Install full-add-on ReShade for [b]theHunterCotW_F.exe[/b], selecting Direct3D 10/11/12 in the installer.
+[*]Extract [b]theHunterHDR-1.0.0.zip[/b] beside that executable.
+[*]Keep only one [b]renodx-thehunter.addon64[/b]. Remove old development core/DevKit files when switching to this release; do not mix debug and release RenoDX builds.
+[*]Enable Windows HDR, start the game and use [b]FXAA+TAA[/b] (the tested AA path).
+[*]Open ReShade (normally Home), Add-ons, [b]RenoDX for theHunter: Call of the Wild[/b].
+[/list]
+If using DLAA/DLSS, also install [url=https://github.com/Gabarsolon/dlss-addons/releases/tag/thehunter-v1.0.1]theHunter DLSS 1.0.1[/url] and its runtime requirements, and keep the game's AA on [b]FXAA+TAA[/b]. FSR Off with no scale override selects native DLAA; scale overrides select DLSS SR. The two add-ons have separate panels.
+
+[size=4][b]Settings[/b][/size]
+[list]
+[*][b]Output[/b]: HDR10 or SDR.
+[*][b]Peak Brightness[/b]: set this to your display's actual peak capability. The 1000-nit default is a starting point, not automatic calibration.
+[*][b]Game Brightness[/b]: scene reference white; default 203 nits.
+[*][b]UI Brightness[/b]: HUD/menu reference white; default 203 nits.
+[*][b]Exposure[/b]: scene exposure multiplier; default 1.00.
+[*][b]Original Color Grading[/b]: game's grading contribution; default 100%.
+[/list]
+Start with the defaults and adjust peak/game/UI brightness for your display. The HDR add-on defines no hotkeys. Optional DLSS shortcuts have an Enable hotkeys checkbox at the bottom of their own panel.
+
+[size=4][b]Tested scope[/b][/size]
+Native game/UI brightness separation, sun highlights and the corrected HDR DLSS SR image were checked locally at [b]2560x1440 on the Epic D3D11 build[/b]. The road artifacts and lighting flicker from the initial prototype are fixed.
+FXAA-only variants, other executable versions/resolutions, all menu/video and scope/binocular transitions, broader day/night/weather conditions and controlled GPU timings still need testing. This is a game-specific profile, not a universal Apex-engine HDR solution. Wider HDR targets can add GPU and VRAM cost; no performance gain is promised.
+
+[size=4][b]Troubleshooting[/b][/size]
+For incorrect HDR output, check Windows HDR, Output=HDR10 and your display's peak value. For DLSS SR compatibility, update the DLSS add-on to 1.0.1 or later and keep both add-ons installed. For a load error, confirm x64 ReShade with full add-on support and no duplicate copy.
+Please include GPU/driver, game build, AA/FSR settings, output resolution, DLSS mode and ReShade/hunterdlss logs where applicable.
+
+[size=4][b]Uninstall[/b][/size]
+Close the game and remove renodx-thehunter.addon64. No game archives or saves were modified. Keep ReShade/DLSS if other add-ons use them. No personal brightness preset is bundled.
+
+[size=4][b]Credits and source[/b][/size]
+RenoDX by Carlos Lopez Jr. and contributors. theHunter profile by Gabarsolon. Source is MIT.
+[url=https://github.com/Gabarsolon/renodx/tree/thehunter-hdr/src/games/thehunter]HDR source[/url] | [url=https://github.com/Gabarsolon/renodx/releases/tag/thehunter-hdr-v1.0.0]HDR GitHub release[/url]
+ReShade, vendor runtimes/SDKs, game files and development tools are not bundled. Not affiliated with Expansive Worlds, Avalanche Studios Group or NVIDIA. Play offline.
