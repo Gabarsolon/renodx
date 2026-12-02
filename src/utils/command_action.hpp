@@ -11,6 +11,7 @@
 #include <concepts>
 #include <cstddef>
 #include <cstdint>
+#include <mutex>
 #include <optional>
 #include <shared_mutex>
 #include <span>
@@ -192,6 +193,9 @@ struct PipelineRegistration {
 struct __declspec(uuid("542d9cab-784b-496a-8ad8-f22e6b5dfca0")) SharedData {
   cross_addon::unordered_map<uint32_t, cross_addon::vector<CallbackRegistration>> registrations_by_shader_hash;
   cross_addon::parallel_node_hash_map<uint64_t, cross_addon::vector<PipelineRegistration>, std::shared_mutex> registrations_by_pipeline;
+  // Append-only ABI. Static Debug CRTs have module-local iterator locks, so
+  // even concurrent read lookups need a process-shared exclusive guard.
+  std::shared_mutex registrations_mutex;
 };
 
 static cross_addon::Shared<SharedData> shared;
@@ -202,18 +206,21 @@ inline void OnInitPipeline(
     [[maybe_unused]] const reshade::api::pipeline_subobject* subobjects) {
   if (shared.data == nullptr) return;
   cross_addon::vector<PipelineRegistration> matches;
-  for (const auto& identity : info->shader_details) {
-    const auto registration_it = shared.data->registrations_by_shader_hash.find(identity.shader_hash);
-    if (registration_it == shared.data->registrations_by_shader_hash.end()) continue;
-    const auto& [shader_hash, registrations] = *registration_it;
-    for (const auto& registration : registrations) {
-      matches.push_back({
-          .shader_hash = shader_hash,
-          .stage = identity.stage,
-          .callback = registration,
-          .pipeline_details = &info->details,
-          .generation = info->generation,
-      });
+  {
+    std::unique_lock lock(shared.data->registrations_mutex);
+    for (const auto& identity : info->shader_details) {
+      const auto registration_it = shared.data->registrations_by_shader_hash.find(identity.shader_hash);
+      if (registration_it == shared.data->registrations_by_shader_hash.end()) continue;
+      const auto& [shader_hash, registrations] = *registration_it;
+      for (const auto& registration : registrations) {
+        matches.push_back({
+            .shader_hash = shader_hash,
+            .stage = identity.stage,
+            .callback = registration,
+            .pipeline_details = &info->details,
+            .generation = info->generation,
+        });
+      }
     }
   }
   if (matches.empty()) {
@@ -277,20 +284,23 @@ constexpr bool IsValidCommandTypeMask(uint32_t command_types) {
 
 template <typename Arguments>
 inline bool RunCallbacks(CommandContext<Arguments> context) {
-  const auto* data = shared.data;
-  if (data == nullptr || data->registrations_by_shader_hash.empty()) return false;
+  auto* data = shared.data;
+  if (data == nullptr) return false;
 
-  const cross_addon::vector<CallbackRegistration>* command_registrations = nullptr;
-  if (const auto command_registrations_it = data->registrations_by_shader_hash.find(0u);
-      command_registrations_it != data->registrations_by_shader_hash.end()) {
-    const auto& [shader_hash, registrations] = *command_registrations_it;
-    command_registrations = &registrations;
+  std::vector<CallbackRegistration> command_registrations;
+  bool has_shader_registrations = false;
+  {
+    std::unique_lock lock(data->registrations_mutex);
+    if (data->registrations_by_shader_hash.empty()) return false;
+    const auto command_registrations_it = data->registrations_by_shader_hash.find(0u);
+    const bool has_command_entry = command_registrations_it != data->registrations_by_shader_hash.end();
+    if (has_command_entry) {
+      const auto& [shader_hash, registrations] = *command_registrations_it;
+      command_registrations.assign(registrations.begin(), registrations.end());
+    }
+    has_shader_registrations = data->registrations_by_shader_hash.size() > (has_command_entry ? 1u : 0u);
   }
-  const bool has_command_registrations = command_registrations != nullptr && !command_registrations->empty();
-  bool has_shader_registrations = true;
-  if (has_command_registrations) {
-    has_shader_registrations = data->registrations_by_shader_hash.size() > 1u;
-  }
+  const bool has_command_registrations = !command_registrations.empty();
   if (!has_command_registrations && !has_shader_registrations) return false;
 
   context.command_id = ++command_sequence;
@@ -366,7 +376,7 @@ inline bool RunCallbacks(CommandContext<Arguments> context) {
   };
 
   if (has_command_registrations
-      && run_registration_list({command_registrations->data(), command_registrations->size()})) {
+      && run_registration_list(command_registrations)) {
     return true;
   }
 
@@ -603,6 +613,7 @@ inline void RegisterCallback(Callback&& callback, Filter filter) {
   assert(internal::IsValidCommandTypeMask(command_types));
   if (!internal::IsValidCommandTypeMask(filter.command_types) || !internal::IsValidCommandTypeMask(command_types)) return;
 
+  std::unique_lock lock(data->registrations_mutex);
   auto& registrations = data->registrations_by_shader_hash[filter.shader_hash];
 
   const void* const callback_identity = &internal::CALLBACK_IDENTITY<CallbackType>;
@@ -659,6 +670,7 @@ inline void RegisterCallback(Callback&& callback, Filter filter, const T* callba
   assert(internal::IsValidCommandTypeMask(command_types));
   if (callback_data == nullptr || !internal::IsValidCommandTypeMask(filter.command_types) || !internal::IsValidCommandTypeMask(command_types)) return;
 
+  std::unique_lock lock(data->registrations_mutex);
   auto& registrations = data->registrations_by_shader_hash[filter.shader_hash];
 
   const void* const callback_identity = &internal::CALLBACK_IDENTITY<CallbackType>;
@@ -705,15 +717,18 @@ inline void UnregisterCallback(Callback&& callback) {
 
   const void* const callback_identity = &internal::CALLBACK_IDENTITY<CallbackType>;
 
-  for (auto it = data->registrations_by_shader_hash.begin(); it != data->registrations_by_shader_hash.end();) {
-    auto& [shader_hash, registrations] = *it;
-    std::erase_if(registrations, [&](const internal::CallbackRegistration& registration) {
-      return registration.callback == callback_identity;
-    });
-    if (registrations.empty()) {
-      it = data->registrations_by_shader_hash.erase(it);
-    } else {
-      ++it;
+  {
+    std::unique_lock lock(data->registrations_mutex);
+    for (auto it = data->registrations_by_shader_hash.begin(); it != data->registrations_by_shader_hash.end();) {
+      auto& [shader_hash, registrations] = *it;
+      std::erase_if(registrations, [&](const internal::CallbackRegistration& registration) {
+        return registration.callback == callback_identity;
+      });
+      if (registrations.empty()) {
+        it = data->registrations_by_shader_hash.erase(it);
+      } else {
+        ++it;
+      }
     }
   }
 
@@ -763,9 +778,12 @@ inline void Use(DWORD fdw_reason) {
           command_event_active[COMMAND_INDEX_INDIRECT] |= (registration.command_types & COMMAND_TYPE_INDIRECT) != 0u;
           command_event_active[COMMAND_INDEX_DISPATCH_MESH] |= (registration.command_types & COMMAND_TYPE_DISPATCH_MESH) != 0u;
         };
-        for (const auto& [shader_hash, registrations] : internal::shared.data->registrations_by_shader_hash) {
-          for (const auto& registration : registrations) {
-            update_command_event_active(registration);
+        {
+          std::unique_lock lock(internal::shared.data->registrations_mutex);
+          for (const auto& [shader_hash, registrations] : internal::shared.data->registrations_by_shader_hash) {
+            for (const auto& registration : registrations) {
+              update_command_event_active(registration);
+            }
           }
         }
         internal::shared.RegisterEvent<reshade::addon_event::draw>(internal::OnDraw, command_event_active[COMMAND_INDEX_DRAW]);
