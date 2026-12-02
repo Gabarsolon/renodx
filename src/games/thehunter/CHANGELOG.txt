@@ -15,3 +15,6 @@ Locally checked on the Epic build at 1440p. Broader scenes, menu/video and scope
 transitions, other builds/resolutions and controlled GPU timings remain open.
 Known issue: some lamp shadows can flicker at low render scales, also observed
 with engine TAA/FSR. See https://github.com/Gabarsolon/dlss-addons/issues/9
+
+Known DLSS SR limitation: the moon can look pixelated at low render scales;
+native DLAA gives a smoother result in the tested scene.

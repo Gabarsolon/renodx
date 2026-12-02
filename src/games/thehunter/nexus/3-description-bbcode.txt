@@ -60,3 +60,5 @@ Close the game and remove renodx-thehunter.addon64. No game archives or saves we
 RenoDX by Carlos Lopez Jr. and contributors. theHunter profile by Gabarsolon. Source is MIT.
 [url=https://github.com/Gabarsolon/renodx/tree/thehunter-hdr/src/games/thehunter]HDR source[/url] | [url=https://github.com/Gabarsolon/renodx/releases/tag/thehunter-hdr-v1.0.0]HDR GitHub release[/url]
 ReShade, vendor runtimes/SDKs, game files and development tools are not bundled. Not affiliated with Expansive Worlds, Avalanche Studios Group or NVIDIA. Play offline.
+
+[b]DLSS SR limitation:[/b] The moon can look pixelated at reduced render scales. Native DLAA (100%) gives a smoother moon in the tested scene. This remains unresolved.

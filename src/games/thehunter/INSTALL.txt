@@ -62,3 +62,6 @@ can remain; no personal display preset is bundled in this ZIP.
 
 Source: https://github.com/Gabarsolon/renodx/tree/thehunter-hdr/src/games/thehunter
 DLSS: https://github.com/Gabarsolon/dlss-addons
+
+Known DLSS SR limitation: the moon can look pixelated at low render scales.
+Native DLAA (100%) gives a smoother moon in the tested scene.

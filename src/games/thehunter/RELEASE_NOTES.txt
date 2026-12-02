@@ -26,3 +26,6 @@ Other builds/resolutions, all menu/video and scope transitions, weather/day-nigh
 coverage and GPU timings need further testing. See INSTALL.txt for controls and
 the tested scope. No game archives/saves, user presets or vendor runtimes are
 included or changed.
+
+Known DLSS SR limitation: the moon can look pixelated at reduced render scales;
+the user reports a smoother moon with native DLAA. This remains unresolved.
