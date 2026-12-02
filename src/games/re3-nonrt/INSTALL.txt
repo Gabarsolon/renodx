@@ -1,0 +1,38 @@
+RenoDX HDR for Resident Evil 3 Remake - DX11 non-RT v1.0.0
+
+REQUIREMENTS
+- Steam dx11_non-rt branch, running in DirectX 11.
+- Tested executable: build 11047294, 2023-04-27.
+- ReShade 6.8.0 or newer WITH FULL ADD-ON SUPPORT (https://reshade.me).
+- Windows HDR enabled and an HDR display.
+- Microsoft Visual C++ x64 runtime.
+
+INSTALL
+1. Close the game. Install ReShade for re3.exe (DirectX 10/11/12).
+2. Copy renodx-re3-nonrt.addon64 next to re3.exe.
+3. Enable HDR in Windows and the game. Use borderless mode initially.
+4. Press Home and open RenoDX. Set Peak Brightness for your display, then
+   adjust Game Brightness and UI Brightness independently.
+
+This package contains one add-on. DevKit, REFramework, shader core DLLs,
+DLSS libraries and ReShade effects are not required or included.
+
+UPGRADING A DEVELOPMENT INSTALL
+With the game closed, back up your files, replace the host add-on and remove
+renodx-re3-nonrt-core.dll and renodx-devkit.addon64. Preserve ReShade.ini and
+re3_config.ini. Do not install multiple RenoDX HDR-output profiles together.
+
+LIMITS
+- DX11 non-RT only; current DX12/ray-tracing game versions are unsupported.
+- Tested on one PC. Other GPUs, all scenes and third-party add-on combinations
+  need further testing. Exclusive fullscreen needs separate validation.
+- Rendering Format is an optional NVIDIA-only upgrade, off by default;
+  changing it requires a restart. Monitor brightness requires DDC/CI support.
+
+UNINSTALL
+Close the game and delete renodx-re3-nonrt.addon64.
+
+Source and full notes:
+https://github.com/Gabarsolon/renodx/tree/re3-nonrt/src/games/re3-nonrt
+Release:
+https://github.com/Gabarsolon/renodx/releases/tag/re3-nonrt-v1.0.0

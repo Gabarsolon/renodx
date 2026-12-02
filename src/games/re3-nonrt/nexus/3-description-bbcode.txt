@@ -1,0 +1,57 @@
+[size=5][b]RenoDX HDR for Resident Evil 3 Remake - DX11 non-RT[/b][/size]
+
+Adds RenoDX HDR tone mapping and HDR10 presentation to the [b]dx11_non-rt[/b] Steam branch of Resident Evil 3 (2020), running in [b]DirectX 11[/b]. This is a separate RE3 profile, ported from MusaQH's RE2 RenoDX work.
+
+[size=4][b]Features[/b][/size]
+[list]
+[*]HDR tone mapping with independent Peak, Game and UI Brightness controls.
+[*]Color grading: exposure, highlights, shadows, contrast, saturation and LUT controls.
+[*]HDR10 output and support for HDR in borderless/windowed mode.
+[*]HDR-preserving CAS sharpening, plus sharpening and film-grain controls.
+[*]Monitor brightness control for compatible DDC/CI displays.
+[*]One standalone add-on. DevKit, REFramework, shader core DLLs and DLSS libraries are not required.
+[/list]
+
+The RE3 output-shader and CAS fixes keep the world and UI brightness controls independent. HDR values are preserved through the sharpening pass.
+
+[size=4][b]Requirements[/b][/size]
+[list]
+[*]Resident Evil 3 on Steam's [b]dx11_non-rt[/b] beta branch, running in [b]DirectX 11[/b]. Tested on build 11047294 (2023-04-27).
+[*][url=https://reshade.me]ReShade[/url] 6.8.0 or newer [b]with full add-on support[/b].
+[*]Windows HDR enabled and an HDR display.
+[*]Microsoft Visual C++ x64 runtime.
+[/list]
+
+[b]This does not support the current DX12/ray-tracing version, or DX12 mode in the older branch.[/b]
+
+[size=4][b]Installation[/b][/size]
+[list=1]
+[*]Select dx11_non-rt in Steam -> Resident Evil 3 -> Properties -> Betas. Use DirectX 11 in the game.
+[*]Install ReShade with full add-on support for re3.exe (DirectX 10/11/12).
+[*]With the game closed, copy [font=Courier New]renodx-re3-nonrt.addon64[/font] next to [font=Courier New]re3.exe[/font].
+[*]Enable HDR in Windows and the game. Start with borderless mode.
+[*]Press Home, open RenoDX and set Peak Brightness for your display. Adjust Game Brightness and UI Brightness independently.
+[/list]
+
+For upgrades from our development build, remove renodx-re3-nonrt-core.dll and renodx-devkit.addon64 with the game closed, then replace the host. Keep ReShade.ini to preserve your settings. Do not combine this with an RE2 or another RE3 HDR-output add-on.
+
+[size=4][b]Known limits[/b][/size]
+[list]
+[*]Tested on one NVIDIA GPU system. Other hardware, all scenes and long sessions need broader testing.
+[*]Borderless is the tested HDR presentation path. Exclusive fullscreen needs separate validation.
+[*]Compatibility with REFramework, DLSS/Neural Rendering plug-ins and other rendering-hook add-ons is unverified.
+[*]The optional Rendering Format upgrade is NVIDIA-only, off by default, and requires a restart. Leave it off when troubleshooting.
+[*]Monitor brightness requires DDC/CI support from your display.
+[*]Native HDR hooks are guarded for the tested executable. Other builds may be rejected.
+[/list]
+
+For a problem report, attach ReShade.log and include your executable version, graphics API, display mode and reproduction steps.
+
+[size=4][b]Uninstall[/b][/size]
+Close the game and remove renodx-re3-nonrt.addon64. The executable on disk is not modified.
+
+[size=4][b]Credits and source[/b][/size]
+RenoDX by Carlos Lopez Jr. (ShortFuse) and contributors. RE2 RenoDX profile by Musa Haji (MusaQH). RE3 port and HDR output work by Gabarsolon. RCAS work by Lilium. ReShade by crosire.
+
+[url=https://github.com/Gabarsolon/renodx/tree/re3-nonrt/src/games/re3-nonrt]Source code[/url] | [url=https://github.com/Gabarsolon/renodx/releases/tag/re3-nonrt-v1.0.0]GitHub release[/url]
+MIT licensed; notices are included. Not affiliated with or endorsed by Capcom.

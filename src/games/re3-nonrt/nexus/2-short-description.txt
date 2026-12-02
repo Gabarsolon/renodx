@@ -1,0 +1,1 @@
+RenoDX HDR for Resident Evil 3's DX11 non-RT Steam branch. Independent game/UI brightness, color grading and sharpening, with HDR10 output in borderless/windowed mode. One ReShade add-on.

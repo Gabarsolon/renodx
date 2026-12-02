@@ -1,0 +1,12 @@
+RenoDX HDR for Resident Evil 3 Remake - DX11 non-RT
+
+RenoDX by Carlos Lopez Jr. (ShortFuse) and contributors.
+RE2 RenoDX profile by Musa Haji (MusaQH); RE3 port and HDR output by Gabarsolon.
+RCAS sharpening work by Lilium. ReShade by crosire (separate requirement).
+Copyright (c) 2025 Carlos Lopez Jr.
+Copyright (C) 2024 Musa Haji
+Copyright (C) 2026 Gabarsolon
+Source is MIT licensed; see LICENSE.txt. Dependency notices are in licenses/.
+
+Game files, ReShade, DevKit, REFramework, captures, shader dumps and SDKs are
+not included. Not affiliated with or endorsed by Capcom.

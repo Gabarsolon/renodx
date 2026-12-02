@@ -1,0 +1,34 @@
+{
+  "$schema": "https://cdn.jsdelivr.net/gh/clshortfuse/renodx/renodx-metadata-schema.json",
+  "id": "re3-nonrt",
+  "title": "Resident Evil 3 Remake (DX11 non-RT build)",
+  "maintainers": [
+    "Gabarsolon"
+  ],
+  "status": "stable",
+  "games": [
+    {
+      "title": "Resident Evil 3 Remake (dx11_non-rt branch)",
+      "status": "stable",
+      "deploy": {
+        "steam_appid": 952060
+      }
+    }
+  ],
+  "compatibility": "working",
+  "version": "1.0.0",
+  "summary": "HDR10 output and RenoDX tone mapping with independent game/UI brightness for the DX11 non-RT Steam branch.",
+  "deploy": {
+    "steam_appid": 952060,
+    "game_exe": "re3.exe",
+    "api": "d3d11",
+    "architecture": [
+      "x64"
+    ]
+  },
+  "notes": [
+    "Tested Steam build 11047294 (2023-04-27) in DirectX 11 on one NVIDIA GPU system.",
+    "The current DX12/ray-tracing version is unsupported.",
+    "Borderless is the tested HDR presentation path; broader scenes and third-party rendering mods need additional testing."
+  ]
+}

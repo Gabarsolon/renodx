@@ -1,0 +1,7 @@
+1.0.0
+Initial stable RE3 DX11 non-RT release.
+RenoDX tone mapping with independent game/UI brightness and color grading.
+HDR10 output and guarded borderless/windowed HDR support.
+RE3 output-shader coverage and HDR-preserving CAS sharpening.
+Film grain, sharpening and supported DDC/CI monitor brightness controls.
+Standalone add-on; no development tools required.
