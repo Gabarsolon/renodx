@@ -1,4 +1,4 @@
-RenoDX HDR for Resident Evil 3 Remake - DX11 non-RT v1.0.0
+RenoDX HDR for Resident Evil 3 Remake - DX11 non-RT v1.0.1
 
 REQUIREMENTS
 - Steam dx11_non-rt branch, running in DirectX 11.
@@ -16,6 +16,9 @@ INSTALL
 
 This package contains one add-on. DevKit, REFramework, shader core DLLs,
 DLSS libraries and ReShade effects are not required or included.
+
+UPGRADING FROM 1.0.0
+With the game closed, replace renodx-re3-nonrt.addon64. Settings are kept.
 
 UPGRADING A DEVELOPMENT INSTALL
 With the game closed, back up your files, replace the host add-on and remove
@@ -35,4 +38,4 @@ Close the game and delete renodx-re3-nonrt.addon64.
 Source and full notes:
 https://github.com/Gabarsolon/renodx/tree/re3-nonrt/src/games/re3-nonrt
 Release:
-https://github.com/Gabarsolon/renodx/releases/tag/re3-nonrt-v1.0.0
+https://github.com/Gabarsolon/renodx/releases/tag/re3-nonrt-v1.0.1

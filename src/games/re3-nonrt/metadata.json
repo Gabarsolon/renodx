@@ -16,7 +16,7 @@
     }
   ],
   "compatibility": "working",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "summary": "HDR10 output and RenoDX tone mapping with independent game/UI brightness for the DX11 non-RT Steam branch.",
   "deploy": {
     "steam_appid": 952060,

@@ -1,1 +1,1 @@
-https://github.com/Gabarsolon/renodx/releases/tag/re3-nonrt-v1.0.0
+https://github.com/Gabarsolon/renodx/releases/tag/re3-nonrt-v1.0.1

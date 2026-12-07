@@ -1,9 +1,9 @@
 Game: Resident Evil 3 (2020)
 Mod name: RenoDX HDR for the DX11 non-RT build
-Version: 1.0.0
+Version: 1.0.1
 Category: Visuals
 Main file name: RenoDX RE3 Non-RT
-Main file: RenoDX-RE3-NonRT-1.0.0.zip
+Main file: RenoDX-RE3-NonRT-1.0.1.zip
 File category: Main Files
 File description: Standalone ReShade add-on for the Steam dx11_non-rt branch, DirectX 11. Includes HDR10 output, borderless HDR, independent game/UI brightness and HDR-preserving CAS. Copy the add-on next to re3.exe. See INSTALL.txt.
 Mod-manager download: Off (manual installation next to re3.exe)

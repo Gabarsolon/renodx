@@ -53,5 +53,5 @@ Close the game and remove renodx-re3-nonrt.addon64. The executable on disk is no
 [size=4][b]Credits and source[/b][/size]
 RenoDX by Carlos Lopez Jr. (ShortFuse) and contributors. RE2 RenoDX profile by Musa Haji (MusaQH). RE3 port and HDR output work by Gabarsolon. RCAS work by Lilium. ReShade by crosire.
 
-[url=https://github.com/Gabarsolon/renodx/tree/re3-nonrt/src/games/re3-nonrt]Source code[/url] | [url=https://github.com/Gabarsolon/renodx/releases/tag/re3-nonrt-v1.0.0]GitHub release[/url]
+[url=https://github.com/Gabarsolon/renodx/tree/re3-nonrt/src/games/re3-nonrt]Source code[/url] | [url=https://github.com/Gabarsolon/renodx/releases/tag/re3-nonrt-v1.0.1]GitHub release[/url]
 MIT licensed; notices are included. Not affiliated with or endorsed by Capcom.

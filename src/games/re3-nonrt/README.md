@@ -1,6 +1,6 @@
 # Resident Evil 3 Remake: DX11 non-RT HDR
 
-**Version 1.0.0.** RenoDX HDR for the Steam `dx11_non-rt` branch of Resident
+**Version 1.0.1.** RenoDX HDR for the Steam `dx11_non-rt` branch of Resident
 Evil 3 (2020), running in DirectX 11. Tested on build 11047294 (2023-04-27),
 on one NVIDIA RTX 5060 Laptop GPU system with Windows 11 and an HDR display.
 
@@ -19,6 +19,8 @@ UI Brightness after the HDR output and CAS fixes.
    Install the Microsoft Visual C++ x64 runtime if it is missing.
 3. Close the game and copy `renodx-re3-nonrt.addon64` next to `re3.exe`.
 4. Enable Windows HDR and the game's HDR setting. Start with borderless mode.
+   With plain TAA, disable the game's **FidelityFX CAS** sharpening; see the
+   compatibility notes below.
 5. Press Home and open RenoDX to adjust the image. Set Peak Brightness to your
    display's peak luminance; Game Brightness and UI Brightness are independent.
 
@@ -53,8 +55,10 @@ The monitor brightness control needs a monitor that supports DDC/CI.
 The profile pairs the captured RE3 HDR output shader (`6AB2B106`) with the
 scene's Game/UI brightness compensation. The CAS compute pass (`887BA775`)
 preserves values above SDR white in the HDR path instead of clipping them.
-The Vanilla CAS path retains the original clamp and matched the original
-shader exactly in 15 offline GPU comparisons.
+The Vanilla CAS path retains the original clamp. The pass keeps its pixel
+coordinates integer typed; the 1.0.0 version carried them in float registers,
+which passed offline WARP comparisons but did not write its output in the game.
+The rewritten pass has not been compared offline with the original shader.
 
 HDR10 output coordinates the 10-bit swapchain with PQ/Rec.2020 encoding and
 DXGI's HDR10 color space. Existing native rendering hooks use exact build and
@@ -63,6 +67,17 @@ does not modify the executable on disk.
 
 ## Known limits and troubleshooting
 
+- **FidelityFX CAS in 1.0.0:** with plain TAA and in-game CAS enabled, Game
+  Brightness did nothing and UI Brightness affected the world. Fixed in
+  1.0.1 and verified in the game with CAS on. Other AA modes have not been
+  rechecked with the fix. On 1.0.0, turn CAS off.
+- **RE3DLSS-DX11 1.0.0 by Scott Dinwiddie:** Tested with its bundled REFramework,
+  **plain TAA and in-game FidelityFX CAS off**. The user verified DLAA and DLSS
+  Performance (1280x720 -> 2560x1440), normal HUD/image output, independent game/UI
+  brightness and skipping the tested cutscene without freezing. Use that add-on's
+  sharpening slider if wanted. An earlier combined test with CAS enabled froze
+  after a cutscene; the CAS-off checks passed, but broader transition stability
+  remains unverified. These checks used the unchanged HDR v1.0.0 release binary.
 - Tested on one PC and one executable build. All scenes, menu variants,
   cutscenes, other GPUs and third-party add-ons have not been exhaustively tested.
 - The old non-Steam test installation crashed around HDR/window-mode changes.
